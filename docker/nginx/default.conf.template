@@ -36,6 +36,18 @@ server {
         return 301 /$1;
     }
 
+    # The root is served directly from index.html. Without this exact match,
+    # try_files' directory fallback below internally rewrites "/" to
+    # "/index.html" and re-enters location matching, which hits the
+    # `location = /index.html` redirect above and loops forever.
+    location = / {
+        try_files /index.html =404;
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header X-Frame-Options DENY always;
+    }
+
     # Clean URLs: /resources is served from resources.html
     location / {
         try_files $uri $uri.html $uri/ =404;
